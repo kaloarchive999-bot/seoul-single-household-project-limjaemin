@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "title": "시계열 변화 (2022 → 2024)",
+    "source": "서울연구원 「2024 서울복지실태조사」 결론편 + 「2022 서울복지실태조사」 동일 문항 비교",
+    "weight_rule": "twgt 표준화 가중치. 분자·분모를 각 합산해 가중 추정치 비교.",
+    "warning": "시점·척도가 다른 비율은 추세로 직접 연결하지 않습니다. 절대 수준은 2024 값을 그대로 유지합니다."
+  },
+  "indicators": [
+    {"id": "depression_high_full", "name": "우울 고위험군 (전체 응답자)",
+     "scope": "CESD-11 60점 환산, 25점 이상", "page_in_pdf": "p262",
+     "value_2022": 16.4, "value_2024": 10.8, "delta": -5.6},
+    {"id": "social_isolation_full", "name": "사회적 고립 (전체 응답자)",
+     "scope": "3문항 모두 없음", "page_in_pdf": "p262-263",
+     "value_2022": 20.0, "value_2024": 7.7, "delta": -12.3},
+    {"id": "loneliness_full", "name": "외로움 (전체 응답자)",
+     "scope": "UCLA 척도, 43점 이상", "page_in_pdf": "p264",
+     "value_2022": 54.7, "value_2024": 46.6, "delta": -8.1},
+    {"id": "hidden_family", "name": "은둔 가족 있는 가구",
+     "scope": "전체 가구 중 은둔 가구원 있는 비율", "page_in_pdf": "p265",
+     "value_2022": 2.6, "value_2024": 1.2, "delta": -1.4},
+    {"id": "social_isolation_single", "name": "1인가구 사회적 고립",
+     "scope": "1인가구 응답자 · 3문항 모두 없음", "page_in_pdf": "p267",
+     "value_2022": 20.7, "value_2024": 8.9, "delta": -11.8},
+    {"id": "depression_high_single", "name": "1인가구 우울감 고위험군",
+     "scope": "CESD-11 60점 환산, 25점 이상", "page_in_pdf": "p266",
+     "value_2022": 19.0, "value_2024": 9.2, "delta": -9.8}
+  ]
+}

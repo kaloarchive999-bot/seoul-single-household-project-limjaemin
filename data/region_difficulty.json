@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "title": "5개 권역 × 어려움 시점 비교 (2024)",
+    "source": "서울연구원 「2024 서울복지실태조사」 · 5개 권역 단위 공개",
+    "weight_rule": "twgt 표준화 가중치. 권역 응답자 기준 가중 추정치.",
+    "warning": "5개 권역까지만 공개. 25개 자치구 환원은 의도적으로 만들지 않습니다. 권역 표본 차이는 해석 시 유의. 본 화면은 취약가구 분포가 아닌 시점 비교입니다.",
+    "pages_in_pdf": "p65 · p93 · p102 · p137 · p232"
+  },
+  "regions": [
+    {"name": "도심권", "sample": 161, "share_pct": 5.4,
+     "annual_income_만원": 7034, "debt_burden_pct": 24.2,
+     "unmet_medical_pct": 1.5, "satisfaction_score": 3.47},
+    {"name": "동북권", "sample": 917, "share_pct": 30.5,
+     "annual_income_만원": 5770, "debt_burden_pct": 59.2,
+     "unmet_medical_pct": 2.5, "satisfaction_score": 3.50},
+    {"name": "서북권", "sample": 366, "share_pct": 12.2,
+     "annual_income_만원": 6287, "debt_burden_pct": 65.7,
+     "unmet_medical_pct": 4.2, "satisfaction_score": 3.47},
+    {"name": "서남권", "sample": 957, "share_pct": 31.9,
+     "annual_income_만원": 6101, "debt_burden_pct": 61.8,
+     "unmet_medical_pct": 4.0, "satisfaction_score": 3.50},
+    {"name": "동남권", "sample": 603, "share_pct": 20.1,
+     "annual_income_만원": 7845, "debt_burden_pct": 58.8,
+     "unmet_medical_pct": 2.6, "satisfaction_score": 3.61}
+  ]
+}
