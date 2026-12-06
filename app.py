@@ -110,7 +110,7 @@ def main():
         st.stop()
 
     st.divider()
-       st.caption('출처: 서울시 1인가구(연령별) CSV · 국가데이터처 2025 통계로 보는 1인가구 · 서울연구원(2024) 서울복지실태조사. 관측값과 분석용 파생값을 구분합니다.')
+    st.caption('출처: 서울시 1인가구(연령별) CSV · 국가데이터처 2025 통계로 보는 1인가구 · 서울연구원(2024) 서울복지실태조사. 관측값과 분석용 파생값을 구분합니다.')
 
     with st.expander('검증·해석 기준'):
         st.write('원본 바이트 보존. 결측/이상치는 오류로 중단하며 0/null/평균으로 대체하지 않습니다.')
@@ -211,7 +211,7 @@ def render_regional(regions_diff):
     st.subheader('03 · 5개 권역 비교 · 조사 응답 전체 가구 기준')
     info('공개 조사자료는 5개 권역까지만 제공합니다. 권역 값을 25개 자치구에 복사하거나 자치구별 취약가구 수로 역산하지 않습니다.')
     rows = regions_diff['regions']
-    snap, metric_view = st.tabs(['시점 비교 · 4개 지표', '참고 — 동일 출처 데이터'])
+    snap, metric_view = st.tabs(['권역 비교 · 4개 지표', '참고 — 동일 출처 데이터'])
     with snap:
         info('대상: 서울복지실태조사 응답 전체 가구(표본 합 3,004) — 1인가구만의 값이 아닙니다. '
              '연간 총소득은 2023년, 나머지 지표는 2024년 기준입니다. '
@@ -228,9 +228,9 @@ def render_regional(regions_diff):
             'unmet_medical_pct': '미충족 의료(%)',
             'satisfaction_score': '만족도(점)'})
         st.dataframe(table, hide_index=True, width='stretch')
-        st.download_button('권역 시점 비교 CSV',
+        st.download_button('권역 비교 CSV',
                            table.to_csv(index=False).encode('utf-8-sig'),
-                           '권역_시점비교.csv', 'text/csv', key='dl_region_csv')
+                           '권역_비교.csv', 'text/csv', key='dl_region_csv')
         ind_keys = ['annual_income_만원', 'debt_burden_pct',
                     'unmet_medical_pct', 'satisfaction_score']
         titles = {
@@ -250,16 +250,16 @@ def render_regional(regions_diff):
                             margin=dict(l=0, r=0, t=50, b=0))
             with chart_cols[i % 2]:
                 chart(f, key=f'region_{k}')
-        st.warning('5개 권역까지만 공개 — 25구 환원은 의도적으로 만들지 않습니다. 본 화면은 시점 비교이며 취약가구 분포가 아닙니다.')
+        st.warning('5개 권역까지만 공개 — 25구 환원은 의도적으로 만들지 않습니다. 본 화면은 권역 간 비교이며 취약가구 분포가 아닙니다.')
     with metric_view:
-        info('출처와 정의 — 시점 비교에 사용한 출처 쪽수입니다.')
+        info('출처와 정의 — 권역 비교에 사용한 출처 쪽수입니다.')
         st.markdown(
             '- 표본 / 표본비중: 「2024 서울복지실태조사」 p65\n'
             '- 연간 가구 총소득 평균: 「2024 서울복지실태조사」 p93 (2023년 소득)\n'
             '- 부채상환 부담(전체 기준): 「2024 서울복지실태조사」 p102 표3-42\n'
             '- 미충족 의료 경험률: 「2024 서울복지실태조사」 p137\n'
             '- 만족도 총점: 「2024 서울복지실태조사」 p232')
-        st.caption('시점 비교는 결론편·본편의 5개 권역 단위 공개 추정치입니다. 자치구 환원이나 인과 추정은 의도적으로 만들지 않았습니다.')
+        st.caption('권역 비교는 결론편·본편의 5개 권역 단위 공개 추정치입니다. 자치구 환원이나 인과 추정은 의도적으로 만들지 않았습니다.')
 
 
 def render_national(totals, shares):
@@ -325,6 +325,6 @@ def render_context():
     st.write('정의가 명확한 "1인가구 × 경제상태" 교차자료가 필요합니다. 기준연도·지역코드·연령구간·대상 정의가 모두 같은 자료가 없어서, 이 프로젝트는 서울 거주 분포(자치구), 복지 어려움(5개 권역), 전국 공표값을 따로 읽습니다.')
 
 
-
 if __name__ == '__main__':
     main()
+    
