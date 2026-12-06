@@ -76,7 +76,7 @@ def main():
     </style>''', unsafe_allow_html=True)
     st.caption('서울 1인가구 · 거주 규모와 시간·권역별 시선으로 구분해서 읽는 데이터 대시보드')
     st.title('같은 1인가구, 같은 어려움일까?')
-    st.write('같은 가구 형태여도 연령·시점·권역에 따라 분포와 어려운 점이 같습니다. **관측된 응답만 비교합니다.**')
+    st.write('같은 가구 형태여도 연령·시점·권역에 따라 분포와 어려운 점이 다를 수 있습니다. **관측된 응답만 비교합니다.**')
 
     with st.sidebar:
         st.header('분석 설정')
@@ -114,8 +114,9 @@ def main():
 
     with st.expander('검증·해석 기준'):
         st.write('원본 바이트 보존. 결측/이상치는 오류로 중단하며 0/null/평균으로 대체하지 않습니다.')
-        st.write('복지실태조사 화면은 5개 권역 단위까지만 인용합니다. 25구 환원·인가구별 자치구 난이도는 의도적으로 만들지 않습니다.')
+        st.write('복지실태조사 화면은 5개 권역 단위까지만 인용합니다. 25구 환원·자치구별 난이도는 의도적으로 만들지 않습니다.')
         st.write('시계열은 동일 문항·동일 척도의 시점 비교만 다루며 절대 수준은 2024 값을 그대로 인용합니다.')
+        st.write('권역 비교 화면은 조사 응답 전체 가구 기준이며 1인가구만의 값이 아닙니다. 소득은 2023년, 나머지는 2024년 기준입니다.')
         st.write(f"CSV SHA-256: {core.CSV_SHA}\nPDF SHA-256: {core.PDF_SHA}")
         st.json(manifest)
         st.download_button('CSV 원본 그대로 다운로드', csv_bytes, core.CSV_NAME, 'text/csv', key='raw_csv')
@@ -198,7 +199,7 @@ def render_timeseries(times):
     table = df[['name', 'scope', 'value_2022', 'value_2024', 'delta', 'page_in_pdf']].copy()
     table.columns = ['지표', '정의·범위', '2022년', '2024년', 'Δ (%p)', 'PDF 쪽']
     table['해석 노트'] = table['Δ (%p)'].apply(
-        lambda v: '절반 가까이 감소' if v <= -9 else '개선' if v <= -5 else '소폭 감소' if v < 0 else '변화 없음')
+        lambda v: '감소' if v < 0 else '증가' if v > 0 else '변화 없음')
     st.dataframe(table, hide_index=True, width='stretch')
     st.download_button('시계열 표 CSV', table.to_csv(index=False).encode('utf-8-sig'),
                        '시계열_2022_2024.csv', 'text/csv', key='dl_ts')
@@ -207,20 +208,22 @@ def render_timeseries(times):
 
 
 def render_regional(regions_diff):
-    st.subheader('03 · 5개 권역에서 관측한 어려움')
+    st.subheader('03 · 5개 권역 비교 · 조사 응답 전체 가구 기준')
     info('공개 조사자료는 5개 권역까지만 제공합니다. 권역 값을 25개 자치구에 복사하거나 자치구별 취약가구 수로 역산하지 않습니다.')
     rows = regions_diff['regions']
     snap, metric_view = st.tabs(['시점 비교 · 4개 지표', '참고 — 동일 출처 데이터'])
     with snap:
-        info('5개 권역 × 4개 시점 비교 — 연간 총소득·부채 부담·미충족 의료·만족도. 2024년. 권역 표본 차이는 해석 시 유의.')
+        info('대상: 서울복지실태조사 응답 전체 가구(표본 합 3,004) — 1인가구만의 값이 아닙니다. '
+             '연간 총소득은 2023년, 나머지 지표는 2024년 기준입니다. '
+             '지표마다 응답 대상(분모)이 다를 수 있고 권역별 표본 차이가 커서, 권역 순위는 매기지 않습니다.')
         df = pd.DataFrame(rows)
         c = st.columns(5)
         for col, row in zip(c, rows):
             col.metric(row['name'], f"{int(row['annual_income_만원']):,} 만원",
-                       help=f"표본 {int(row['sample']):,} · {row['share_pct']}% 자료")
+                       help=f"표본 {int(row['sample']):,} · {row['share_pct']}% 자료 · 소득 2023년 기준")
         table = df.rename(columns={
             'name': '권역', 'sample': '표본', 'share_pct': '표본비중(%)',
-            'annual_income_만원': '연 가구 총소득(만원)',
+            'annual_income_만원': '연 가구 총소득(만원, 2023)',
             'debt_burden_pct': '부채 부담(%)',
             'unmet_medical_pct': '미충족 의료(%)',
             'satisfaction_score': '만족도(점)'})
@@ -230,21 +233,29 @@ def render_regional(regions_diff):
                            '권역_시점비교.csv', 'text/csv', key='dl_region_csv')
         ind_keys = ['annual_income_만원', 'debt_burden_pct',
                     'unmet_medical_pct', 'satisfaction_score']
-        long = df.melt(id_vars=['name'], value_vars=ind_keys,
-                       var_name='지표', value_name='값')
-        long['지표'] = long['지표'].map(REGION_DIFF_LABELS)
-        color_map = {REGION_DIFF_LABELS[k]: REGION_DIFF_COLORS[k] for k in ind_keys}
-        fig = px.bar(long, x='name', y='값', color='지표', barmode='group',
-                     category_orders={'name': [r['name'] for r in rows]},
-                     color_discrete_map=color_map, labels={'name': '권역', '값': '값'})
-        fig.update_layout(height=480, legend_title_text='지표')
-        chart(fig, key='region_grouped')
+        titles = {
+            'annual_income_만원': '연간 가구 총소득 평균 (만원 · 2023)',
+            'debt_burden_pct': '부채상환 부담 · 약간+매우 (%)',
+            'unmet_medical_pct': '미충족 의료 경험률 (%)',
+            'satisfaction_score': '전반 만족도 (점)'}
+        order = [r['name'] for r in rows]
+        chart_cols = st.columns(2)
+        for i, k in enumerate(ind_keys):
+            f = px.bar(df, x='name', y=k, text=k,
+                       category_orders={'name': order},
+                       color_discrete_sequence=[REGION_DIFF_COLORS[k]])
+            f.update_traces(textposition='outside')
+            f.update_layout(title=titles[k], height=340, showlegend=False,
+                            xaxis_title='', yaxis_title='',
+                            margin=dict(l=0, r=0, t=50, b=0))
+            with chart_cols[i % 2]:
+                chart(f, key=f'region_{k}')
         st.warning('5개 권역까지만 공개 — 25구 환원은 의도적으로 만들지 않습니다. 본 화면은 시점 비교이며 취약가구 분포가 아닙니다.')
     with metric_view:
         info('출처와 정의 — 시점 비교에 사용한 출처 쪽수입니다.')
         st.markdown(
             '- 표본 / 표본비중: 「2024 서울복지실태조사」 p65\n'
-            '- 연간 가구 총소득 평균: 「2024 서울복지실태조사」 p93\n'
+            '- 연간 가구 총소득 평균: 「2024 서울복지실태조사」 p93 (2023년 소득)\n'
             '- 부채상환 부담(전체 기준): 「2024 서울복지실태조사」 p102 표3-42\n'
             '- 미충족 의료 경험률: 「2024 서울복지실태조사」 p137\n'
             '- 만족도 총점: 「2024 서울복지실태조사」 p232')
